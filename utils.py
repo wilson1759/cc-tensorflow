@@ -10,6 +10,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from xml.parsers.expat import model
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
@@ -107,7 +108,13 @@ def load_artifacts() -> dict[str, Any]:
             f"Le modèle entraîné '{MODEL_PATH.name}' est introuvable dans {BASE_DIR}."
         )
 
-    model = tf.keras.models.load_model(MODEL_PATH)
+    model = tf.keras.models.load_model(MODEL_PATH, compile=False)
+
+    model.compile(
+    optimizer="adam",
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
 
     if BUNDLE_PATH.exists():
         bundle = joblib.load(BUNDLE_PATH)
